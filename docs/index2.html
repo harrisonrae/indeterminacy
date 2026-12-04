@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indeterminacy</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #ffffff;
+    }
+
+    html, body {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    h1 {
+      margin-top: 30px;
+      font-size: 2rem;
+      font-weight: 800;
+    }
+
+    #carousel {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin: 70px auto;
+      height: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #mediaContainer {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #carousel img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    /* YouTube video */
+    #carousel iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+    }
+
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 3rem;
+      font-weight: bold;
+      color: rgb(213, 233, 255);
+      user-select: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      z-index: 2;
+    }
+
+    #left { left: -40px; }
+    #right { right: -40px; }
+
+
+
+   
+    /* Mobile layout */
+    @media (max-width: 480px) {
+      #carousel {
+        max-width: calc(100% - 32px);
+        margin: 40px auto;
+        height: 300px;
+        padding: 0 28px;
+        box-sizing: border-box;
+      }
+
+      .arrow {
+        font-size: 2.4rem;
+        padding: 6px;
+        background: rgba(0,0,0,0.18);
+        color: #fff;
+        border-radius: 6px;
+      }
+
+      #left { left: 8px; }
+      #right { right: 8px; }
+
+      h1 {
+        font-size: 1.4rem;
+        margin-top: 16px;
+      }
+
+  
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="carousel">
+    <div id="left" class="arrow">&#8249;</div>
+
+    <div id="mediaContainer"></div>
+
+    <div id="right" class="arrow">&#8250;</div>
+  </div>
+
+  <div id="scrollText">
+    <span></span>
+  </div>
+
+  <script>
+
+    // Images and YouTube videos
+    const slides = [
+      {
+        type: "image",
+        src: "images/info.png",
+
+      },
+      {
+
+        type: "image",
+        src: "images/1.jpg",
+       
+      },
+      {
+        type: "image",
+        src: "images/2.jpeg",
+  
+      },
+      {
+        type: "image",
+        src: "images/3.jpg",
+        
+      },
+     
+      {
+        type: "video",
+        src: "XS_qMW0zNJ4",
+       
+      }
+    ];
+
+    let index = 0;
+
+    function updateSlide() {
+
+      const container = document.getElementById("mediaContainer");
+
+      // Remove previous media
+      container.innerHTML = "";
+
+      const slide = slides[index];
+
+      if (slide.type === "image") {
+
+        const img = document.createElement("img");
+        img.src = slide.src;
+        img.id = "mainImage";
+        container.appendChild(img);
+
+      } else if (slide.type === "video") {
+
+        const iframe = document.createElement("iframe");
+
+        iframe.src = "https://www.youtube.com/embed/" + slide.src;
+        iframe.title = "YouTube video player";
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+
+        container.appendChild(iframe);
+      }
+
+      
+
+  
+    }
+
+    // Previous slide
+    document.getElementById("left").onclick = () => {
+      index = (index - 1 + slides.length) % slides.length;
+      updateSlide();
+    };
+
+    // Next slide
+    document.getElementById("right").onclick = () => {
+      index = (index + 1) % slides.length;
+      updateSlide();
+    };
+
+    // Load first slide
+    updateSlide();
+
+  </script>
+
+</body>
+</html>
