@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family Photo Carousel</title>
+  <title>Indeterminacy</title>
+
   <style>
     body {
       margin: 0;
@@ -13,9 +15,8 @@
       background: #ffffff;
     }
 
-    /* iPhone / Mobile Safari fixes */
     html, body {
-      -webkit-text-size-adjust: 100%; /* prevent font autoscaling */
+      -webkit-text-size-adjust: 100%;
     }
 
     h1 {
@@ -24,22 +25,37 @@
       font-weight: 800;
     }
 
-   #carousel {
-  position: relative;
-  width: 100%;
-  max-width: 600px;
-  margin: 70px auto;
-  height: 540px;     /* FIXED HEIGHT */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+    #carousel {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin: 70px auto;
+      height: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-  #carousel img {
-  max-height: 100%;
-  max-width: 100%;
-  object-fit: contain;   /* prevents stretching */
-}
+    #mediaContainer {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #carousel img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    /* YouTube video */
+    #carousel iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+    }
 
     .arrow {
       position: absolute;
@@ -51,138 +67,144 @@
       user-select: none;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
+      z-index: 2;
     }
 
     #left { left: -40px; }
     #right { right: -40px; }
 
-    /* scrolling text */
-    #scrollText {
-      position: fixed;
-      bottom: 20px;
-      width: 100%;
-      overflow: hidden;
-      white-space: nowrap;
-      font-size: 1.4rem;
-      color: rgb(213, 233, 255);
-      font-weight: bold;
-      /* respect iPhone home indicator / notch */
-      padding-bottom: constant(safe-area-inset-bottom);
-      padding-bottom: env(safe-area-inset-bottom);
+
+
+   
+    /* Mobile layout */
+    @media (max-width: 480px) {
+      #carousel {
+        max-width: calc(100% - 32px);
+        margin: 40px auto;
+        height: 300px;
+        padding: 0 28px;
+        box-sizing: border-box;
+      }
+
+      .arrow {
+        font-size: 2.4rem;
+        padding: 6px;
+        background: rgba(0,0,0,0.18);
+        color: #fff;
+        border-radius: 6px;
+      }
+
+      #left { left: 8px; }
+      #right { right: 8px; }
+
+      h1 {
+        font-size: 1.4rem;
+        margin-top: 16px;
+      }
+
+  
     }
-
-   #scrollText span {
-  display: inline-block;
-  padding-left: 6vw; /* start just off left edge so it appears quickly */
-  /* use a CSS variable for easy tuning */
-  --scroll-duration: 150s;
-  -webkit-animation: scroll var(--scroll-duration) linear;
-  animation: scroll var(--scroll-duration) linear;
-  will-change: transform;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  -webkit-transform: translate3d(0,0,0);
-  transform: translate3d(0,0,0);
-}
-
-/* vendor-prefixed keyframes for iOS Safari */
-@-webkit-keyframes scroll {
-  0% { -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0); }
-  100% { -webkit-transform: translate3d(-100%,0,0); transform: translate3d(-100%,0,0); }
-}
-
-@keyframes scroll {
-  0% { -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0); }
-  100% { -webkit-transform: translate3d(-100%,0,0); transform: translate3d(-100%,0,0); }
-}
-
-/* --- ADDED: better layout for small screens so arrows stay visible --- */
-@media (max-width: 480px) {
-  #carousel {
-    max-width: calc(100% - 32px); /* leave room for arrows */
-    margin: 40px auto;
-    height: 300px; /* reduce height on small screens */
-    padding: 0 28px; /* inner space so arrows don't overlap the image */
-    box-sizing: border-box;
-  }
-
-  .arrow {
-    font-size: 2.4rem;
-    padding: 6px; /* larger hit area for touch */
-    background: rgba(0,0,0,0.18);
-    color: #fff;
-    border-radius: 6px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  #left { left: 8px; }
-  #right { right: 8px; }
-
-  /* reduce title size and scroll text on tiny screens */
-  h1 { font-size: 1.4rem; margin-top: 16px; }
-  #scrollText { font-size: 1rem; bottom: 12px; }
-}
   </style>
 </head>
+
 <body>
-
-
 
   <div id="carousel">
     <div id="left" class="arrow">&#8249;</div>
-    <img id="mainImage" src="images/info.png" />
+
+    <div id="mediaContainer"></div>
+
     <div id="right" class="arrow">&#8250;</div>
   </div>
 
-  <div id="scrollText"><span>
-Thinking through Michel de Certeau's <em>indeterminate trajectories</em>, my continuing research project looks to how we can instrumentalise systems of order and use improvisational tactic to create indeterminate expressions. 
-</span></div>
+  <div id="scrollText">
+    <span></span>
+  </div>
 
   <script>
-    // list of images
-    const images = [
-      "images/1.jpg",
-      "images/2.jpeg",
-      "images/3.jpg",
-        "images/4.jpeg",
-        "images/5.jpeg",
-        ];
 
+    // Images and YouTube videos
+    const slides = [
+      {
+        type: "image",
+        src: "images/info.png",
+
+      },
+      {
+
+        type: "image",
+        src: "images/1.jpg",
+       
+      },
+      {
+        type: "image",
+        src: "images/2.jpeg",
   
-
-   
+      },
+      {
+        type: "image",
+        src: "images/3.jpg",
+        
+      },
+     
+      {
+        type: "video",
+        src: "XS_qMW0zNJ4",
+       
+      }
+    ];
 
     let index = 0;
 
-    function updateImage() {
-      document.getElementById("mainImage").src = images[index];
-      document.getElementById("title").textContent = titles[index];
-      const scrollSpan = document.querySelector("#scrollText span");
-      scrollSpan.textContent = scrollTexts[index] + " ";
+    function updateSlide() {
 
-      // Restart animation in a way that works reliably in Mobile Safari
-      scrollSpan.style.webkitAnimation = 'none';
-      scrollSpan.style.animation = 'none';
-      // force reflow
-      void scrollSpan.offsetWidth;
-      // re-start with explicit properties (so iOS picks up the change)
-      const duration = getComputedStyle(scrollSpan).getPropertyValue('--scroll-duration').trim() || '150s';
-      scrollSpan.style.webkitAnimation = `scroll ${duration} linear`;
-      scrollSpan.style.animation = `scroll ${duration} linear`;
+      const container = document.getElementById("mediaContainer");
+
+      // Remove previous media
+      container.innerHTML = "";
+
+      const slide = slides[index];
+
+      if (slide.type === "image") {
+
+        const img = document.createElement("img");
+        img.src = slide.src;
+        img.id = "mainImage";
+        container.appendChild(img);
+
+      } else if (slide.type === "video") {
+
+        const iframe = document.createElement("iframe");
+
+        iframe.src = "https://www.youtube.com/embed/" + slide.src;
+        iframe.title = "YouTube video player";
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+
+        container.appendChild(iframe);
+      }
+
+      
+
+  
     }
 
+    // Previous slide
     document.getElementById("left").onclick = () => {
-      index = (index - 1 + images.length) % images.length;
-      updateImage();
+      index = (index - 1 + slides.length) % slides.length;
+      updateSlide();
     };
 
+    // Next slide
     document.getElementById("right").onclick = () => {
-      index = (index + 1) % images.length;
-      updateImage();
+      index = (index + 1) % slides.length;
+      updateSlide();
     };
 
-    
+    // Load first slide
+    updateSlide();
+
   </script>
 
 </body>
